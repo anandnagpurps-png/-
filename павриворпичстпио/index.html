@@ -995,6 +995,7 @@
 
     </style>
     <link rel="stylesheet" href="css/refresh.css">
+    <link rel="stylesheet" href="css/premium.css">
 </head>
 
 
@@ -1077,12 +1078,21 @@
                     экологической тропы. Изучай виды, исследуй маршрут
                     и узнавай больше о природе родного края.
                 </p>
+                <button class="premium-hero-cta" type="button" id="hero-catalog-btn">
+                    Исследовать каталог <span>↗</span>
+                </button>
 
             </div>
 
+            <div class="premium-stats" aria-label="О проекте">
+                <div class="premium-stat"><strong>15</strong><span>точек маршрута</span></div>
+                <div class="premium-stat"><strong>15</strong><span>растений в атласе</span></div>
+                <div class="premium-stat"><strong>23</strong><span>вопроса викторины</span></div>
+            </div>
 
             <div class="section-heading">
 
+                <span class="section-label">МАРШРУТ ДЛЯ ИССЛЕДОВАНИЯ</span>
                 <h2>Карта экологической тропы</h2>
 
                 <p>
@@ -1418,6 +1428,7 @@
         import { initMap } from './js/map.js';
         import { initPlants } from './js/plants.js';
         import { initQuiz } from './js/quiz.js';
+        import { initPremiumFeatures } from './js/premium.js';
 
 
         /* =====================================
@@ -1473,6 +1484,13 @@
 
         }
 
+
+
+        /* Премиальные функции: избранное и быстрый переход */
+        initPremiumFeatures();
+        document.getElementById('hero-catalog-btn')?.addEventListener('click', () => {
+            document.querySelector('.nav-btn[data-view="view-plants"]')?.click();
+        });
 
         /* =====================================
            ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ
