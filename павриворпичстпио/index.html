@@ -1407,7 +1407,7 @@
          LEAFLET
     ====================================== -->
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
 
 
@@ -1417,7 +1417,7 @@
 
     <script type="module">
 
-        import { initMap } from './js/map.js';
+        import { initMap } from './js/map3d.js';
         import { initPlants } from './js/plants.js';
         import { initQuiz } from './js/quiz.js';
 
@@ -1519,7 +1519,7 @@
                 setTimeout(() => {
 
                     if (window.mapInstance) {
-                        window.mapInstance.invalidateSize();
+                        window.mapInstance.resize();
                     }
 
                 }, 100);
