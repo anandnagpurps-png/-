@@ -9,16 +9,19 @@ function getFallbackSvg(name) {
 let allPlants = [];
 let currentFilter = 'all';
 let searchQuery = '';
+let favoritesOnly = false;
+const favoriteIds = new Set(JSON.parse(localStorage.getItem('eco-favorites') || '[]'));
 
 function renderCards(grid) {
     const query = searchQuery.trim().toLowerCase();
     const filtered = allPlants.filter(plant => {
         const matchesFilter = currentFilter === 'all' || plant.filterGroup === currentFilter;
+        const matchesFavorite = !favoritesOnly || favoriteIds.has(plant.id);
         const matchesSearch =
             !query ||
             plant.name.toLowerCase().includes(query) ||
             (plant.short && plant.short.toLowerCase().includes(query));
-        return matchesFilter && matchesSearch;
+        return matchesFilter && matchesSearch && matchesFavorite;
     });
 
     grid.innerHTML = '';
@@ -39,6 +42,7 @@ function renderCards(grid) {
                 <span class="plant-point-badge">Точка №${plant.pointNum}</span>
                 <img src="${plant.image}" alt="${plant.name}" onerror="this.onerror=null; this.src='${fallback}';">
             </div>
+            <button class="favorite-toggle ${favoriteIds.has(plant.id) ? 'is-favorite' : ''}" type="button" aria-label="${favoriteIds.has(plant.id) ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${favoriteIds.has(plant.id)}">${favoriteIds.has(plant.id) ? '★' : '☆'}</button>
             <div class="card-content">
                 <div class="plant-category">${plant.category || ''}</div>
                 <h3>${plant.name}</h3>
@@ -56,6 +60,19 @@ function renderCards(grid) {
                 <p><strong>Роль в природе:</strong> ${plant.ecological_role}</p>
             </div>
         `;
+
+        const favoriteBtn = card.querySelector('.favorite-toggle');
+        favoriteBtn.addEventListener('click', () => {
+            if (favoriteIds.has(plant.id)) favoriteIds.delete(plant.id);
+            else favoriteIds.add(plant.id);
+            localStorage.setItem('eco-favorites', JSON.stringify([...favoriteIds]));
+            favoriteBtn.classList.toggle('is-favorite', favoriteIds.has(plant.id));
+            favoriteBtn.textContent = favoriteIds.has(plant.id) ? '★' : '☆';
+            favoriteBtn.setAttribute('aria-pressed', String(favoriteIds.has(plant.id)));
+            favoriteBtn.setAttribute('aria-label', favoriteIds.has(plant.id) ? 'Убрать из избранного' : 'Добавить в избранное');
+            if (favoritesOnly && !favoriteIds.has(plant.id)) renderCards(grid);
+            document.dispatchEvent(new CustomEvent('eco-favorites-updated'));
+        });
 
         const btn = card.querySelector('.show-details');
         const details = card.querySelector('.details-content');
@@ -92,6 +109,7 @@ export async function initPlants() {
                     <button class="filter-btn" data-filter="shrubs">Кустарники</button>
                     <button class="filter-btn" data-filter="perennials">Многолетники</button>
                     <button class="filter-btn" data-filter="grasses">Злаки и хвойные</button>
+                    <button class="filter-btn favorites-filter" type="button">★ Избранное</button>
                 </div>
             </div>
             <div id="plants-cards-grid" class="plants-grid"></div>
@@ -105,10 +123,19 @@ export async function initPlants() {
             renderCards(grid);
         });
 
-        container.querySelectorAll('.filter-btn').forEach(btn => {
+        container.querySelector('.favorites-filter').addEventListener('click', () => {
+            favoritesOnly = !favoritesOnly;
+            container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            container.querySelector('.favorites-filter').classList.toggle('active', favoritesOnly);
+            if (favoritesOnly) currentFilter = 'all';
+            renderCards(grid);
+        });
+
+        container.querySelectorAll('.filter-btn:not(.favorites-filter)').forEach(btn => {
             btn.addEventListener('click', () => {
                 container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
+                favoritesOnly = false;
                 currentFilter = btn.dataset.filter;
                 renderCards(grid);
             });
