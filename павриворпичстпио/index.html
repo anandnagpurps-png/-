@@ -13,8 +13,8 @@
         content="Интерактивный атлас растений экологической тропы: карта, каталог растений и викторина."
     >
 
-    <!-- MapLibre GL для интерактивной 3D-карты -->
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <!-- Leaflet: обычная 2D-карта -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
     <!-- Загрузка сохранённой темы -->
     <script>
@@ -1405,7 +1405,7 @@
          LEAFLET
     ====================================== -->
 
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 
 
@@ -1415,7 +1415,7 @@
 
     <script type="module">
 
-        import { initMap } from './js/map3d.js';
+        import { initMap } from './js/map.js';
         import { initPlants } from './js/plants.js';
         import { initQuiz } from './js/quiz.js';
 
@@ -1517,7 +1517,7 @@
                 setTimeout(() => {
 
                     if (window.mapInstance) {
-                        window.mapInstance.resize();
+                        window.mapInstance.invalidateSize();
                     }
 
                 }, 100);
