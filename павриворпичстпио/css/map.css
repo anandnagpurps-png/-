@@ -111,19 +111,3 @@
 .map-popup-btn:hover {
   opacity: 0.9;
 }
-
-/* MapLibre 3D eco trail */
-#map{position:relative;width:100%;height:min(66vh,680px);min-height:430px;overflow:hidden;border-radius:18px;background:#dce8df;isolation:isolate}
-.map-card{overflow:hidden}
-.maplibregl-ctrl-group{border:1px solid rgba(25,70,42,.16)!important;border-radius:12px!important;overflow:hidden;box-shadow:0 5px 18px rgba(20,50,30,.18)!important}
-.maplibregl-ctrl-group button{width:34px;height:34px}
-.eco3d-mode-control button{width:auto!important;min-width:42px;padding:0 10px;color:#174b2d;font:800 12px system-ui,sans-serif}
-.eco3d-point{display:grid;place-items:center;width:30px;height:30px;border:3px solid #fff;border-radius:50%;color:#fff;background:linear-gradient(145deg,#55a96a,#176536);box-shadow:0 3px 12px #0006;font:800 11px system-ui,sans-serif;cursor:pointer;transition:transform .18s}
-.eco3d-point:hover{transform:scale(1.18)}
-.eco3d-badge{padding:6px 11px;border:2px solid #fff;border-radius:999px;color:#fff;box-shadow:0 3px 12px #0005;font:800 10px system-ui,sans-serif;white-space:nowrap}
-.eco3d-badge-start{background:#187b3d}.eco3d-badge-finish{background:#c33b35}
-.eco3d-popup{min-width:175px;color:#203328;font-family:system-ui,sans-serif}.eco3d-popup-meta{color:#398451;font-size:10px;font-weight:800;letter-spacing:.5px}.eco3d-popup h3{margin:7px 0 11px;font-size:16px}
-.eco3d-popup-button{width:100%;padding:9px 12px;border:0;border-radius:9px;color:#fff;background:#287c46;font-weight:700;cursor:pointer}.eco3d-popup-button:hover{background:#1b6035}
-.eco3d-error{display:grid;min-height:300px;place-items:center;padding:24px;color:#254832;text-align:center}
-[data-theme="dark"] .maplibregl-popup-content{background:#1b281f;color:#e6eee7}[data-theme="dark"] .eco3d-popup{color:#e6eee7}[data-theme="dark"] .eco3d-mode-control button{color:#d8f0dc;background:#1b281f}
-@media(max-width:650px){#map{height:64vh;min-height:390px}.maplibregl-ctrl-top-right{top:8px;right:8px}}
