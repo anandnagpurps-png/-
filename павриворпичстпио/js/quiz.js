@@ -37,6 +37,7 @@ function renderQuestion() {
     const question = quizData[currentQuestion];
 
     questionBlock.innerHTML = `
+        <div class="quiz-question-counter">ВОПРОС ${currentQuestion + 1} ИЗ ${quizData.length}</div>
         <div class="question-text">${currentQuestion + 1}. ${question.text}</div>
         <div class="answer-buttons">
             <button class="answer-btn true" data-answer="true">Да</button>
@@ -84,16 +85,28 @@ function checkAnswer(userAnswer) {
 
 function updateProgressBar() {
     const progress = (currentQuestion / quizData.length) * 100;
-    document.querySelector('.progress').style.width = `${progress}%`;
+    const progressEl = document.querySelector('.progress');
+    progressEl.style.width = `${progress}%`;
+    progressEl.setAttribute('role', 'progressbar');
+    progressEl.setAttribute('aria-valuemin', '0');
+    progressEl.setAttribute('aria-valuemax', String(quizData.length));
+    progressEl.setAttribute('aria-valuenow', String(currentQuestion));
+    progressEl.textContent = `${Math.min(currentQuestion + 1, quizData.length)} / ${quizData.length}`;
 }
 
 function showResults() {
     updateProgressBar();
     const questionBlock = document.querySelector('.question-block');
+    const previousBest = Number(localStorage.getItem('eco-quiz-best') || 0);
+    const best = Math.max(previousBest, score);
+    localStorage.setItem('eco-quiz-best', String(best));
+    const percent = Math.round((score / quizData.length) * 100);
     questionBlock.innerHTML = `
         <div class="results">
+            <div class="results-emblem">${percent >= 80 ? '✦' : '🌿'}</div>
             <h3>Результаты викторины</h3>
-            <p>Ваш результат: <strong>${score}</strong> из <strong>${quizData.length}</strong> правильных ответов</p>
+            <p>Ваш результат: <strong>${score}</strong> из <strong>${quizData.length}</strong> правильных ответов (${percent}%)</p>
+            <p class="quiz-best-score">Лучший результат: ${best} из ${quizData.length}</p>
             <button id="restart-quiz-btn" class="primary-btn">Пройти заново</button>
         </div>
     `;
