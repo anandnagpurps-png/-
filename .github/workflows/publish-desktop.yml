@@ -1,0 +1,94 @@
+name: Publish Windows and Linux packages
+
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-desktop.yml"
+      - "павриворпичстпио/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: павриворпичстпио/package-lock.json
+      - name: Install dependencies
+        working-directory: павриворпичстпио
+        run: npm install
+      - name: Build Windows ZIP
+        working-directory: павриворпичстпио
+        run: npx electron-builder --win zip
+      - name: Prepare labeled package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $zip = Get-ChildItem "павриворпичстпио/dist/*.zip" | Select-Object -First 1
+          Copy-Item $zip.FullName "release/Atlas-Rasteniy-Windows.zip"
+          Set-Content -Path "release/README-Windows.txt" -Value "WINDOWS: ZIP package for Windows. Extract it and run the Atlas Plants application executable inside. This is not for Linux."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Windows-ZIP
+          path: release/*
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: павриворпичстпио/package-lock.json
+      - name: Install dependencies
+        working-directory: павриворпичстпио
+        run: npm install
+      - name: Build Linux AppImage
+        working-directory: павриворпичстпио
+        run: npx electron-builder --linux AppImage
+      - name: Prepare labeled package
+        run: |
+          mkdir -p release
+          cp павриворпичстпио/dist/*.AppImage release/
+          cd release
+          zip -j Atlas-Rasteniy-Linux.zip *.AppImage
+          printf '%s\n' "LINUX: ZIP package for Linux. Extract it, allow the .AppImage file to run, then launch it. This is not for Windows." > README-Linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Linux-ZIP
+          path: release/*
+
+  publish-release:
+    runs-on: ubuntu-latest
+    needs: [build-windows, build-linux]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Atlas-Rasteniy-*-ZIP
+          path: release
+          merge-multiple: true
+      - name: Publish downloadable ZIP packages
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.1
+          name: Атлас растений — Windows и Linux
+          body: |
+            Два отдельных ZIP-пакета:
+
+            - **Atlas-Rasteniy-Windows.zip** — только для Windows.
+            - **Atlas-Rasteniy-Linux.zip** — только для Linux.
+
+            Скачайте архив для своей операционной системы. Не запускайте Windows-сборку в Linux и наоборот.
+          files: |
+            release/Atlas-Rasteniy-Windows.zip
+            release/Atlas-Rasteniy-Linux.zip
+            release/README-Windows.txt
+            release/README-Linux.txt
+          fail_on_unmatched_files: true
