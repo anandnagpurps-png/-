@@ -418,6 +418,24 @@
             line-height: 1.6;
         }
 
+        .presentation-embed {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto 22px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.28);
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.18);
+        }
+
+        .presentation-embed iframe {
+            display: block;
+            width: 100%;
+            height: clamp(280px, 58vw, 540px);
+            border: 0;
+        }
+
         .presentation-btn {
             display: inline-block;
 
@@ -1123,13 +1141,21 @@
                     и точках наблюдения в нашей презентации.
                 </p>
 
+                <div class="presentation-embed">
+                    <iframe
+                        src="https://docs.google.com/presentation/d/e/2PACX-1vSPpdY_PfaBpLn56Jr98o6OcQQFTiNsHPMND4uypYAVzqu85AhywvzQLHihdalzwEintGbN9n6Kemj0/pub?start=false&loop=false&delayms=3000"
+                        title="Презентация проекта «Экотропа»"
+                        loading="lazy"
+                        allowfullscreen
+                    ></iframe>
+                </div>
                 <a
-                    href="presentation.pdf"
+                    href="https://docs.google.com/presentation/d/e/2PACX-1vSPpdY_PfaBpLn56Jr98o6OcQQFTiNsHPMND4uypYAVzqu85AhywvzQLHihdalzwEintGbN9n6Kemj0/pub"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="presentation-btn"
                 >
-                    Открыть презентацию ↗
+                    Открыть на весь экран ↗
                 </a>
 
             </div>
