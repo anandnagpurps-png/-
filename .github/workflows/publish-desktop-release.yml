@@ -6,11 +6,6 @@ on:
     paths:
       - ".github/workflows/publish-desktop-release.yml"
   workflow_dispatch:
-    inputs:
-      tag_name:
-        description: "Release tag"
-        required: true
-        default: "v1.0.0"
 
 permissions:
   contents: write
@@ -23,14 +18,11 @@ jobs:
       run:
         working-directory: "./павриворпичстпио"
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
+      - run: npm install
       - name: Build Windows installer and portable app
         run: npm run dist:win
       - name: Upload Windows packages
@@ -48,18 +40,15 @@ jobs:
       run:
         working-directory: "./павриворпичстпио"
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm
-      - name: Install Node dependencies
-        run: npm install
+          sudo apt-get install -y rpm zip
+      - run: npm install
       - name: Build Linux AppImage
         run: npx electron-builder --linux AppImage
       - name: Upload Linux package
@@ -71,7 +60,7 @@ jobs:
           retention-days: 7
 
   publish:
-    name: Publish GitHub release
+    name: Create labeled ZIP downloads
     needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
     steps:
@@ -85,26 +74,28 @@ jobs:
         with:
           name: Atlas-Rasteniy-Linux-Release
           path: release/linux
+      - name: Create ZIP archives
+        run: |
+          cd release/windows
+          zip -j ../Atlas-Rasteniy-Windows.zip ./*.exe
+          cd ../../release/linux
+          zip -j ../Atlas-Rasteniy-Linux.zip ./*.AppImage
       - name: Publish downloads
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag_name || 'v1.0.0' }}
-          name: Атлас растений — приложения для Windows и Linux
+          tag_name: v1.0.1
+          name: Атлас растений — Windows и Linux
           target_commitish: main
           draft: false
           prerelease: false
           make_latest: true
           body: |
-            ## Что скачать
+            ## Какой архив скачать
 
-            ### Windows
-            - **.exe — Установщик:** обычная установка приложения в Windows. Можно создать ярлык на рабочем столе.
-            - **.exe — Portable:** переносная версия, запускается без установки.
+            - **Atlas-Rasteniy-Windows.zip** — для Windows 10/11. Внутри установщик EXE и переносная версия EXE (без установки).
+            - **Atlas-Rasteniy-Linux.zip** — для Linux. Внутри приложение AppImage. После распаковки разрешите запуск файла как программы в свойствах и откройте его. В некоторых дистрибутивах может потребоваться поддержка FUSE.
 
-            ### Linux
-            - **.AppImage — приложение для Linux:** скачайте файл, разрешите запуск как программы в свойствах файла и откройте его. В некоторых дистрибутивах может потребоваться поддержка FUSE.
-
-            Все файлы относятся к приложению «Атлас растений». Для отображения карты требуется интернет.
+            Не скачивайте Windows-архив на Linux и Linux-архив на Windows. Для отображения карты требуется интернет.
           files: |
-            release/windows/*.exe
-            release/linux/*.AppImage
+            release/Atlas-Rasteniy-Windows.zip
+            release/Atlas-Rasteniy-Linux.zip
