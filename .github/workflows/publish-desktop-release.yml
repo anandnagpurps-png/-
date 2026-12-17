@@ -1,0 +1,110 @@
+name: Publish desktop apps
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/publish-desktop-release.yml"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows packages
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: "./павриворпичстпио"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer and portable app
+        run: npm run dist:win
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Windows-Release
+          path: павриворпичстпио/dist/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  build-linux:
+    name: Build Linux package
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "./павриворпичстпио"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+      - name: Install Node dependencies
+        run: npm install
+      - name: Build Linux AppImage
+        run: npx electron-builder --linux AppImage
+      - name: Upload Linux package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Linux-Release
+          path: павриворпичстпио/dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub release
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows packages
+        uses: actions/download-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Windows-Release
+          path: release/windows
+      - name: Download Linux package
+        uses: actions/download-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Linux-Release
+          path: release/linux
+      - name: Publish downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag_name || 'v1.0.0' }}
+          name: Атлас растений — приложения для Windows и Linux
+          target_commitish: main
+          draft: false
+          prerelease: false
+          make_latest: true
+          body: |
+            ## Что скачать
+
+            ### Windows
+            - **.exe — Установщик:** обычная установка приложения в Windows. Можно создать ярлык на рабочем столе.
+            - **.exe — Portable:** переносная версия, запускается без установки.
+
+            ### Linux
+            - **.AppImage — приложение для Linux:** скачайте файл, разрешите запуск как программы в свойствах файла и откройте его. В некоторых дистрибутивах может потребоваться поддержка FUSE.
+
+            Все файлы относятся к приложению «Атлас растений». Для отображения карты требуется интернет.
+          files: |
+            release/windows/*.exe
+            release/linux/*.AppImage
