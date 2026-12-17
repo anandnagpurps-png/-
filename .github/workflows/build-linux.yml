@@ -1,0 +1,46 @@
+name: Build Linux application
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "павриворпичстпио/**"
+      - ".github/workflows/build-linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "./павриворпичстпио"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+      - name: Install Node dependencies
+        run: npm install
+
+      - name: Build Linux AppImage
+        run: npx electron-builder --linux AppImage
+
+      - name: Upload Linux application
+        uses: actions/upload-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Linux
+          path: |
+            павриворпичстпио/dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 30
